@@ -526,6 +526,46 @@ sudo certbot certificates
 sudo certbot renew --dry-run --cert-name daisychess.org
 ```
 
+## Second instance: c.referee.at
+
+https://c.referee.at is a second, independent DaisyChess instance on this host (ADR-026). It has its own web build, engine server, token, data and certificate. It runs `ROLE=standalone`, so it is not a hub node: no `/link`, `/portal/` or `/api/portal/`.
+
+| What | Where |
+|---|---|
+| Web root | `/var/www/c.referee.at` (built with `DAISYCHESS_APP_HOST=c.referee.at`; lichess client id `c.referee.at`) |
+| vhost | `deploy/nginx/c.referee.at.conf` → `/etc/nginx/sites-available/c.referee.at` (+ `sites-enabled` symlink); CSP map `$daisychess_c_referee_csp` and `/ws` zones in `daisychess-common.conf` |
+| Engine server | `daisychess-referee.service` (`deploy/daisychess-referee.service`), `127.0.0.1:8590` |
+| Access token | `/home/bojan/gitchess/apps/server/.env.referee` (`ACCESS_TOKEN=…`, mode 600, git-ignored, generated on the first deploy; never print it) |
+| Data | `/var/lib/daisychess-referee/` (reviews.sqlite; systemd `StateDirectory`) |
+| Logs | `journalctl --namespace=daisychess -u daisychess-referee`; nginx `/var/log/nginx/c.referee.at.{access,error}.log` |
+| Puzzles / endgames | read from `/var/www/play.daisychess.org/{puzzles,endgames}/` (no copy; `deploy-puzzles.sh` and `deploy-endgames.sh` publish for both) |
+
+```sh
+deploy/deploy-referee.sh                 # web + server (reuses apps/server/dist)
+deploy/deploy-referee.sh --no-web        # restart the server only (e.g. after a play server build)
+deploy/deploy-referee.sh --build-server  # rebuild apps/server + engine-core first
+deploy/deploy-referee.sh --no-web --no-server --nginx   # (re)install the vhost + common conf, nginx -t, reload
+
+# smoke test (reads the token without echoing it)
+DAISYCHESS_TOKEN="$(sed -n 's/^ACCESS_TOKEN=//p' apps/server/.env.referee)" \
+  node deploy/ws-smoke.mjs wss://c.referee.at/ws
+```
+
+- **Shared server code.** The instance runs the same `apps/server/dist` as play. After a play server deploy, restart it with `deploy/deploy-referee.sh --no-web`. Until then it keeps the old code in memory.
+- **CSP lockstep.** A CSP change in `apps/web/csp.config.mjs` needs `daisychess-common.conf` installed and both web roots redeployed. `node scripts/check-csp.mjs` covers this vhost too.
+- **Token rotation.**
+  1. Edit `ACCESS_TOKEN` in `.env.referee`.
+  2. Run `sudo systemctl restart daisychess-referee`.
+  3. Hand the new token to its users.
+
+  The play token and this token are independent. Each instance rejects the other's token.
+- **Certificate.** The lineage is `/etc/letsencrypt/live/c.referee.at/`. It was issued with `sudo certbot certonly --nginx -d c.referee.at`, and renewal runs on the certbot timer (nginx authenticator). certbot never edits the vhost.
+- **Rollback.**
+  ```sh
+  sudo rm /etc/nginx/sites-enabled/c.referee.at && sudo nginx -t && sudo systemctl reload nginx
+  sudo systemctl disable --now daisychess-referee
+  ```
+
 ## Hub runbook (`ROLE=hub`)
 
 Operations for the hub of ADR-020 (server + `/link` + portal). Reference: `docs/DECISIONS.md` ADR-020 §9 and its addenda, `docs/SECURITY.md` §6, all variables in `apps/server/.env.example` (section 4). Public names (ADR-021): app and portal on `https://play.daisychess.org` (`PUBLIC_ORIGIN`), node link on `wss://hub.daisychess.org/link` (alias `/link` on play). Use `PUBLIC_ORIGIN` and nodes' `HUB_URL`, never hard-code them.

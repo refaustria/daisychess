@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Verifies that the nginx configs serve exactly the Content-Security-Policies built by
 // apps/web/csp.config.mjs (app, which hashes the inline theme script in apps/web/index.html;
-// hub) and apps/portal/csp.config.mjs (portal).
+// hub; the c.referee.at instance, ADR-026) and apps/portal/csp.config.mjs (portal).
 //
 // Production (ADR-021): the policies live once in deploy/nginx/daisychess-common.conf
 // (conf.d); the vhosts only reference the variables. The check makes sure that
@@ -26,13 +26,20 @@
 // `default "...";` line on mismatch, ready to paste.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { HUB_CSP, MOBILE_APP_ORIGINS, PRODUCTION_CSP } from '../apps/web/csp.config.mjs';
+import {
+  C_REFEREE_CSP,
+  HUB_CSP,
+  MOBILE_APP_ORIGINS,
+  PRODUCTION_CSP,
+} from '../apps/web/csp.config.mjs';
 import { PORTAL_CSP } from '../apps/portal/csp.config.mjs';
 
 export const EXPECTED = {
   daisychess_csp: PRODUCTION_CSP,
   daisychess_portal_csp: PORTAL_CSP,
   daisychess_hub_csp: HUB_CSP,
+  // The second standalone instance on c.referee.at (ADR-026): the app policy with its own wss host.
+  daisychess_c_referee_csp: C_REFEREE_CSP,
 };
 
 /** CORS map of the puzzle data: echoes exactly these origins (ADR-022 §4 app WebViews). */
@@ -73,6 +80,12 @@ export const REPO_FILES = [
     puzzles: true,
   },
   { file: 'deploy/nginx/hub.daisychess.org.conf', maps: [], uses: ['daisychess_hub_csp'] },
+  {
+    file: 'deploy/nginx/c.referee.at.conf',
+    maps: [],
+    uses: ['daisychess_c_referee_csp'],
+    puzzles: true,
+  },
   { file: 'docker/nginx.web.conf', maps: ['daisychess_csp'], uses: ['daisychess_csp'] },
 ];
 

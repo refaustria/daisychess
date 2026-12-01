@@ -32,6 +32,7 @@ SITES=(
   "daisychess.org|Website visitors"
   "play.daisychess.org|Web app and API"
   "hub.daisychess.org|Hub: apps and community nodes"
+  "c.referee.at|Second instance c.referee.at (ADR-026)"
 )
 
 mkdir -p "$OUT_DIR"

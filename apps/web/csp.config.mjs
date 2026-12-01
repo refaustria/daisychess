@@ -16,13 +16,43 @@ export function inlineScriptHashes(html) {
   );
 }
 
-/** Public host of the app (ADR-021). */
+/** Public host of the app (ADR-021); the default of every build and of PRODUCTION_CSP. */
 export const APP_HOST = 'play.daisychess.org';
+
+/**
+ * Host of the second, independent standalone instance (ADR-026): its own vhost
+ * (deploy/nginx/c.referee.at.conf) sends {@link C_REFEREE_CSP}.
+ */
+export const C_REFEREE_HOST = 'c.referee.at';
+
+/** A bare DNS host name (no scheme, port, path or wildcard). */
+const HOST_RE = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/;
+
+/**
+ * Build-time host of the web build (ADR-026): `DAISYCHESS_APP_HOST` (e.g. `c.referee.at`) or
+ * {@link APP_HOST} when unset or empty. It names the lichess OAuth client id (`__APP_HOST__`,
+ * vite.config.ts) and the engine WebSocket in the `vite preview` policy; the production header
+ * itself comes from the vhost's nginx map. Throws for anything that is not a bare host name.
+ * @param {Record<string, string | undefined>} [env]
+ */
+export function appHostFromEnv(env = process.env) {
+  const host = (env.DAISYCHESS_APP_HOST ?? '').trim().toLowerCase();
+  if (!host) return APP_HOST;
+  if (!HOST_RE.test(host)) {
+    throw new Error(`DAISYCHESS_APP_HOST must be a bare host name (e.g. c.referee.at), got ${host}`);
+  }
+  return host;
+}
 
 const indexHtml = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 
-/** Production policy; `extraConnect` appends connect-src sources (used for e2e only). */
-export function buildCsp(extraConnect = []) {
+/**
+ * Production policy of the app served from `host` (default {@link APP_HOST}); `extraConnect`
+ * appends connect-src sources (used for e2e and the mobile meta policy only).
+ * @param {string[]} [extraConnect]
+ * @param {string} [host]
+ */
+export function buildCsp(extraConnect = [], host = APP_HOST) {
   return [
     "default-src 'self'",
     // Only inline script: the static theme bootstrap in index.html, allowed by hash.
@@ -39,7 +69,7 @@ export function buildCsp(extraConnect = []) {
     // Engine server WebSocket (same origin), the online game import APIs, the lichess opening explorer
     // and the lichess tablebase (ADR-025 §2; also in the mobile meta policy, which derives from this).
     [
-      `connect-src 'self' https://lichess.org https://explorer.lichess.org https://api.chess.com https://tablebase.lichess.ovh wss://${APP_HOST}`,
+      `connect-src 'self' https://lichess.org https://explorer.lichess.org https://api.chess.com https://tablebase.lichess.ovh wss://${host}`,
       ...extraConnect,
     ].join(' '),
     "object-src 'none'",
@@ -50,6 +80,9 @@ export function buildCsp(extraConnect = []) {
 }
 
 export const PRODUCTION_CSP = buildCsp();
+
+/** The policy of the c.referee.at instance (ADR-026): PRODUCTION_CSP with its own WebSocket host. */
+export const C_REFEREE_CSP = buildCsp([], C_REFEREE_HOST);
 
 /**
  * Directives a `<meta http-equiv="Content-Security-Policy">` cannot carry (CSP3 §3.3: they are

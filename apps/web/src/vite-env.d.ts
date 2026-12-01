@@ -34,3 +34,5 @@ declare const __APP_VERSION__: string;
 declare const __APP_COMMIT__: string;
 declare const __APP_BUILD__: string;
 declare const __APP_MOBILE__: boolean;
+/** Public host of the build (ADR-026): `play.daisychess.org` or `DAISYCHESS_APP_HOST`. */
+declare const __APP_HOST__: string;

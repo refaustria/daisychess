@@ -2,8 +2,14 @@
 # Build apps/web and publish it to the nginx web root for https://play.daisychess.org
 # (ADR-021).
 # Usage: deploy/deploy-web.sh   (from anywhere inside the repo)
+# Environment (optional): WEB_ROOT, SITE_URL, and DAISYCHESS_APP_HOST for another instance's build
+# (ADR-026; deploy/deploy-referee.sh sets all three for c.referee.at).
 set -euo pipefail
 
+if [[ -n "${DAISYCHESS_APP_HOST:-}" && "${DAISYCHESS_APP_HOST}" != play.daisychess.org && -z "${WEB_ROOT:-}" ]]; then
+  echo "error: DAISYCHESS_APP_HOST=${DAISYCHESS_APP_HOST} needs an explicit WEB_ROOT (refusing to publish it to play)" >&2
+  exit 1
+fi
 WEB_ROOT="${WEB_ROOT:-/var/www/play.daisychess.org}"
 SITE_URL="${SITE_URL:-https://play.daisychess.org/}"
 

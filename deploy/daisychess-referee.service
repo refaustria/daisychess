@@ -1,0 +1,83 @@
+# systemd unit for the second, independent DaisyChess instance on https://c.referee.at (ADR-026):
+# its own engine server on 127.0.0.1:8590, ROLE=standalone (no hub/portal/link), its own
+# ACCESS_TOKEN (EnvironmentFile below, git-ignored, mode 600) and its own data under
+# /var/lib/daisychess-referee. Same code and engines as daisychess-server (apps/server/dist).
+# Install/refresh with deploy/deploy-referee.sh (see deploy/README.md "Second instance").
+[Unit]
+Description=DaisyChess engine server (c.referee.at instance)
+After=network.target
+
+[Service]
+# Same journal namespace as daisychess-server (7-day retention, deploy/journald@daisychess.conf).
+# Read with: journalctl --namespace=daisychess -u daisychess-referee
+LogNamespace=daisychess
+Type=simple
+User=bojan
+Group=bojan
+WorkingDirectory=/home/bojan/gitchess/apps/server
+ExecStart=/usr/bin/node dist/index.js
+Environment=PORT=8590 HOST=127.0.0.1 NODE_ENV=production ROLE=standalone
+# Only the c.referee.at web app may open /ws (ADR-008); no app WebView origins (the apps use play).
+Environment=ALLOWED_ORIGINS=https://c.referee.at
+# Smaller than the play instance (MAX_SESSIONS=4, MAX_THREADS=8): both share the 16-core host.
+Environment=MAX_SESSIONS=2 MAX_SESSIONS_PER_IP=2 MAX_THREADS=4 MAIA_MAX_PROCESSES=2 LOG_LEVEL=info
+# Review store (ADR-017) in this instance's own state directory (StateDirectory below).
+Environment=REVIEW_STORE_PATH=/var/lib/daisychess-referee/reviews.sqlite
+# ACCESS_TOKEN=… of this instance (and optional overrides). Required: the unit does not start
+# without it, so the instance is never accidentally public. Git-ignored (.env.*), mode 600.
+EnvironmentFile=/home/bojan/gitchess/apps/server/.env.referee
+# always: also restart after a clean exit, e.g. a stray SIGTERM (2026-10-25 outage).
+Restart=always
+RestartSec=2s
+# Engine child processes are part of the service cgroup; stop them all.
+KillMode=control-group
+TimeoutStopSec=15s
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+# /home is read-only (repo, dist, engine binaries + NNUE are only read).
+ProtectHome=read-only
+# The only writable path: /var/lib/daisychess-referee (created by systemd, owned by User, mode 700).
+StateDirectory=daisychess-referee
+StateDirectoryMode=0700
+# Do NOT set MemoryDenyWriteExecute: V8 JIT needs W+X memory.
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+# Other users' processes are invisible in /proc (ProcSubset=pid is NOT set: Stockfish and
+# libuv read /proc/cpuinfo, /proc/stat and /proc/meminfo).
+ProtectProc=invisible
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RemoveIPC=true
+LockPersonality=true
+UMask=0077
+# No capabilities at all (runs as an unprivileged user and binds a high port).
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# The server only ever talks to nginx on loopback and spawns local processes: no egress.
+IPAddressDeny=any
+IPAddressAllow=localhost
+# Seccomp: the generic service profile (process management, networking, memory, timers).
+# Everything outside it (mount, reboot, module loading, raw I/O, ptrace, ...) fails with EPERM
+# instead of killing the process, so a rogue engine build degrades rather than crash-loops.
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+LimitNOFILE=65536
+
+# Resource limits (shared 16-core host, ADR-003): below daisychess-server (12G, CPUWeight 80).
+MemoryMax=6G
+CPUWeight=50
+TasksMax=256
+
+[Install]
+WantedBy=multi-user.target

@@ -32,9 +32,10 @@ export const LICHESS_ACCOUNT_URL = `${LICHESS_ORIGIN}/api/account`;
 export const LICHESS_TOKEN_TEST_URL = `${LICHESS_ORIGIN}/api/token/test`;
 /**
  * Shown by lichess on the consent page. lichess has no client registration ("choose any"), so the
- * apps use the same id; what differs is the redirect URI.
+ * apps use the same id; what differs is the redirect URI. The build's public host (`__APP_HOST__`,
+ * vite.config.ts): `play.daisychess.org` unless built with `DAISYCHESS_APP_HOST` (ADR-026).
  */
-export const LICHESS_CLIENT_ID = 'play.daisychess.org';
+export const LICHESS_CLIENT_ID: string = __APP_HOST__;
 /**
  * Redirect URI of the iOS/Android app. A private-use scheme in reverse-domain notation (RFC 8252
  * §7.1, the bundle id): lichess accepts custom schemes only when they contain a dot ("exotic

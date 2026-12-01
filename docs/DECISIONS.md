@@ -531,6 +531,8 @@ Node 20 reached end of life (April 2026) and lacks `node:sqlite` (review store A
 Owner decision: `apps/site` (the community website) is licensed MIT (`apps/site/LICENSE`, `"license": "MIT"` in its `package.json`), while the rest of the repository stays GPL-3.0-or-later. Reason: the site uses GSAP under the GSAP Standard "no charge" licence, which is not GPL-compatible, so it cannot be part of a GPL combined work. The site imports nothing from the other workspace packages. README and `THIRD_PARTY_NOTICES.md` state the exception; GSAP is listed there as used only by `apps/site`.
 
 ### Addendum (2026-10-26) — legacy host retired
+*Superseded for c.referee.at by ADR-026 (2026-12-01): the name serves a second standalone instance again. The legacy migration code stays removed.*
+
 2026-10-26: c.referee.at retired immediately by owner decision (never productive); legacy page and migration removed. The "moved" page, the `#migrate=` hand-over (`apps/web/legacy/`, `apps/web/src/migrate/`), `LEGACY_CSP`, `deploy/deploy-legacy.sh` and the legacy vhost are gone; there is no sunset date any more.
 
 ### Theming tokens addendum (M29-1, 2026-10-26)
@@ -780,3 +782,43 @@ Hints count as a miss for the rating (lichess rule); the daily puzzle comes from
 - `tablebaseStore`: `resolveTablebase(fen, { signal?, purpose?: 'trainer' })`, `probeTablebase`, `tablebaseProbe`, `trainerProbe`, `opponentPolicyFor`, `localCoverage`, `useTablebaseStore` (`lookup`, `probe`, `resolve`, `cancelAll`, pack actions), `configureTablebase`, `resetTablebaseStore`.
 - Setting `off` and the trainer: `off` disables the tablebase in the analysis and the review only. The endgame trainer (`purpose: 'trainer'`, also for the opponent's probes) treats `off` like `local`: bundled and downloaded tables, never lichess. Lessons that need the rook pack say so ("Needs the rook endgames download"). The tablebase panel and the exact eval-bar label are hidden while a lesson runs (`useLessonStore` `status === 'running'`).
 - Measured sizes: core pack 801 kB (in the app), rook pack 20.9 MB (download from play.daisychess.org).
+
+## ADR-026 — Second standalone instance on https://c.referee.at
+**Date:** 2026-12-01 · **Status:** accepted (M33-1; owner decision 2026-12-01). Supersedes the ADR-021 addendum "legacy host retired" (2026-10-26) for c.referee.at.
+
+**Context.** c.referee.at was retired on 2026-10-26 (ADR-021 addendum). After that its name was added by hand to the `server_name` lines of the live `daisychess.org` vhost. That drift served the community site under a certificate that did not cover the name. The owner now wants c.referee.at back as a full DaisyChess instance on this host. It gets server analysis, rooms, lichess login, the trainer, puzzles and endgames. It is independent of play.daisychess.org and is not a hub node: no portal and no hub features.
+
+**Decision.**
+1. **Own web build.** The build host is a build-time setting: `DAISYCHESS_APP_HOST` (bare host name, validated; default `play.daisychess.org`). It sets two things:
+   - the lichess OAuth client id, through the Vite define `__APP_HOST__` in `apps/web/src/lichess/auth.ts` (`LICHESS_CLIENT_ID`);
+   - the `wss://` host in the `vite preview` CSP.
+   The mobile build always uses play. With the variable unset, the build output is byte-identical to the previous build (verified with `diff -r` against HEAD). Published to `/var/www/c.referee.at`, without `.well-known/` (the app-link files name play's apps).
+2. **Own engine server.** Unit `daisychess-referee.service`: 127.0.0.1:8590, `ROLE=standalone`, `ALLOWED_ORIGINS=https://c.referee.at`.
+   - Own `ACCESS_TOKEN` in `apps/server/.env.referee`. The file is git-ignored, mode 600, and generated once by `deploy/deploy-referee.sh`.
+   - Own data in `StateDirectory=daisychess-referee` (`/var/lib/daisychess-referee`, reviews.sqlite).
+   - Smaller limits than play (`MAX_SESSIONS=2`, `MAX_THREADS=4`, `MAIA_MAX_PROCESSES=2`, `MemoryMax=6G`, `CPUWeight=50`), so it cannot starve play.
+   - Journal in the shared `daisychess` namespace.
+   - It runs the same `apps/server/dist` as play (see "Consequences").
+3. **Own vhost** `deploy/nginx/c.referee.at.conf`.
+   - Own Let's Encrypt lineage, issued with `certbot certonly --nginx`, so certbot never edits the repo file.
+   - HTTP is a 301 to HTTPS.
+   - Same header group and COOP/COEP as play.
+   - CSP from the new map `$daisychess_c_referee_csp` (`C_REFEREE_CSP`). It is the production policy with `wss://c.referee.at`, checked by `scripts/check-csp.mjs`.
+   - `/ws` and `/health` go to 8590, with the vhost's own `limit_conn`/`limit_req` zones `daisychess_c_referee_ws{,_req}` in `daisychess-common.conf`.
+   - No `/link`, `/portal/` or `/api/portal/`.
+4. **Puzzle data and endgame tables are shared, not copied.** The `/puzzles/` and `/endgames/` locations use `root /var/www/play.daisychess.org`. The URI paths are identical, so `root` keeps `try_files` simple, where `alias` would complicate it. They carry play's header groups (CORS map, CORP cross-origin). One publish with `deploy-puzzles.sh`/`deploy-endgames.sh` serves both instances.
+5. The live `daisychess.org` vhost is back to the repo file, without the hand-added name.
+
+**Interface changes** (no engine-core or WebSocket protocol change):
+- `apps/web/csp.config.mjs`:
+  - `buildCsp(extraConnect?, host = APP_HOST)` gains a `host` parameter;
+  - new `appHostFromEnv(env?)`, `C_REFEREE_HOST` and `C_REFEREE_CSP`.
+- New Vite define `__APP_HOST__`.
+- nginx: new map `$daisychess_c_referee_csp` and new zones `daisychess_c_referee_ws` and `daisychess_c_referee_ws_req`.
+- `deploy/deploy-web.sh` refuses a non-play `DAISYCHESS_APP_HOST` without an explicit `WEB_ROOT`.
+
+**Consequences.**
+- **Shared server build.** A server build for play changes the referee code on its next restart. Restart `daisychess-referee` after a play server deploy, or redeploy with `deploy/deploy-referee.sh --no-web`.
+- **CSP lockstep.** A CSP change now has three vhosts to keep in step. `check-csp.mjs` covers all of them.
+- **lichess login.** It uses the client id `c.referee.at`. lichess needs no registration for public PKCE clients.
+- **Mobile apps.** They keep talking to play only.

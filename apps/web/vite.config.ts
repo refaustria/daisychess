@@ -5,7 +5,13 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin, type UserConfig } from 'vite';
-import { buildCsp, CSP_REPORT_FILE, mobileMetaCsp } from './csp.config.mjs';
+import {
+  APP_HOST,
+  appHostFromEnv,
+  buildCsp,
+  CSP_REPORT_FILE,
+  mobileMetaCsp,
+} from './csp.config.mjs';
 import { stockfishEngines } from './vite-plugin-stockfish';
 
 const isolation = {
@@ -45,7 +51,7 @@ function cspReportCollector(): Plugin {
 const previewHeaders = {
   ...isolation,
   // 'report-sample' puts the first 40 characters of a blocked script into the report.
-  'Content-Security-Policy': `${buildCsp(['ws://127.0.0.1:*', 'ws://localhost:*']).replace(
+  'Content-Security-Policy': `${buildCsp(['ws://127.0.0.1:*', 'ws://localhost:*'], appHostFromEnv()).replace(
     "script-src 'self'",
     "script-src 'self' 'report-sample'",
   )}; report-uri ${CSP_REPORT_PATH}`,
@@ -58,7 +64,7 @@ const previewHeaders = {
  * `defaultServerUrl()` in the app only) and the CSP travels in a `<meta http-equiv>`, since no
  * server sends the header there.
  */
-/** Build identity for About (appInfo.ts): version of the app package, git commit, target. */
+/** Build identity for About (appInfo.ts): version of the app package, git commit, target, host. */
 export function buildInfoDefines(mobile: boolean): Record<string, string> {
   const pkgUrl = new URL(mobile ? '../mobile/package.json' : './package.json', import.meta.url);
   const version = (JSON.parse(readFileSync(fileURLToPath(pkgUrl), 'utf8')) as { version: string })
@@ -78,6 +84,9 @@ export function buildInfoDefines(mobile: boolean): Record<string, string> {
     __APP_COMMIT__: JSON.stringify(commit),
     __APP_BUILD__: JSON.stringify(process.env.GITHUB_RUN_NUMBER ?? ''),
     __APP_MOBILE__: JSON.stringify(mobile),
+    // Public host of this build (ADR-026): the lichess OAuth client id. `DAISYCHESS_APP_HOST`
+    // selects another instance (c.referee.at); the mobile build always belongs to APP_HOST.
+    __APP_HOST__: JSON.stringify(mobile ? APP_HOST : appHostFromEnv()),
   };
 }
 
