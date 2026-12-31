@@ -1,36 +1,53 @@
-# DaisyChess — Browser & Server Chess Analysis
+# DaisyChess — free, open-source chess analysis in your browser
 
-A modern, minimal chess analysis web app. Play a game yourself or import a PGN, and let Stockfish (or other UCI engines) evaluate every position with a live evaluation bar, best-move suggestions and full-game analysis.
+DaisyChess is a free chess analysis and training web app. Import a game or play one, and Stockfish evaluates every position with a live evaluation bar, best-move arrows and a full-game review that explains where the game turned. It also has puzzles, an openings trainer and an endgame trainer. There are no ads, no tracking and no account needed. It is for club players and learners who want to understand their own games, and for people who want to run the whole thing on their own machine.
 
-Two analysis backends are offered and can be switched at runtime:
+**Try it:** <https://play.daisychess.org> · **Website:** <https://daisychess.org> · **Source:** <https://github.com/refaustria/daisychess>
 
-- **Browser mode** — Stockfish compiled to WebAssembly runs in a Web Worker on the user's machine. No server required.
-- **Server mode** — native Stockfish (and optionally other engines) runs on a dedicated machine and streams results over WebSocket. Stronger, faster, multi-threaded.
+![DaisyChess game review: the board with an evaluation bar and the Review tab showing the opening, book exit and move classification](./apps/mobile/store/screenshots/play-tablet-10/01-review-light.png)
 
-> **License:** GPL-3.0-or-later (see [`LICENSE`](./LICENSE), third-party components in [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)), **except `apps/site`** (the community website), which is **MIT** (see [`apps/site/LICENSE`](./apps/site/LICENSE)) because the GSAP animation library it uses has a licence that is not GPL-compatible.
-> **Live instance:** <https://play.daisychess.org> · **Community site:** <https://daisychess.org> · **Source:** <https://github.com/refaustria/daisychess>
-> **Run your own:** a single host with nginx and systemd is described in [`deploy/README.md`](./deploy/README.md); a Docker Compose setup (web + engine server) is in [`docker/`](./docker/). Want to contribute? See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+## What you can do
 
-> **For Claude Code:** this repository is run by an orchestrating Claude Code session that acts as project manager only. It does not implement features itself; it plans, delegates to sub-agents, reviews and integrates. See [`CLAUDE.md`](./CLAUDE.md) and the section _Working Model for Claude Code_ below.
+- **Analyse** any position or PGN with Stockfish 19, in the browser (WebAssembly, nothing to install) or on a stronger native engine server. Several lines (MultiPV), arrows, evaluation bar, tablebase results for endings with up to 7 pieces.
+- **Review a game:** per-move classification, accuracy for both sides, eval graph, key moments and a guided tour of the game; export the annotated PGN.
+- **Play against human-like opponents:** Maia (Lc0, levels 1100 to 1900) on a server, or Stockfish at chosen strength.
+- **Train:** about 300,000 puzzles from the lichess puzzle database (with a small offline set), puzzles made from your own mistakes, an openings trainer with spaced repetition, and an endgame trainer against a tablebase.
+- **Play a friend** by sending a link; no sign-up.
+- **Import** your games from lichess and chess.com.
+- **Make it yours:** board colours, piece sets, dark and light mode.
+
+## Self-hosting, licence, contributing
+
+- **Run your own:** one host with nginx and systemd is described in [`deploy/README.md`](./deploy/README.md); a Docker Compose setup (web and engine server) is in [`docker/`](./docker/). You can also run a community engine node, see [section 3a](#3a-run-a-community-node).
+- **Licence:** GPL-3.0-or-later (see [`LICENSE`](./LICENSE), third-party components in [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)), **except `apps/site`** (the community website), which is **MIT** (see [`apps/site/LICENSE`](./apps/site/LICENSE)) because the GSAP animation library it uses has a licence that is not GPL-compatible.
+- **Contributing:** see [`CONTRIBUTING.md`](./CONTRIBUTING.md). Security policy and threat model: [`docs/SECURITY.md`](./docs/SECURITY.md).
+- **Live instance:** <https://play.daisychess.org> · **Community site:** <https://daisychess.org> · **Source:** <https://github.com/refaustria/daisychess>
+
+## How it works
+
+Two analysis backends can be switched at runtime:
+
+- **Browser mode:** Stockfish compiled to WebAssembly runs in a Web Worker on the user's machine. No server required.
+- **Server mode:** native Stockfish (and optionally other engines, Lc0 with Maia) runs on a dedicated machine and streams results over WebSocket. Stronger, faster, multi-threaded.
 
 ## Status
 
-All milestones M0–M10 are implemented (play, browser and server analysis, game review, play vs engine, online import, theming, hardening); the live app is https://play.daisychess.org (ADR-021). Task-level status is in [`docs/PLAN.md`](./docs/PLAN.md), design decisions in [`docs/DECISIONS.md`](./docs/DECISIONS.md) (ADR-001..), the threat model in [`docs/SECURITY.md`](./docs/SECURITY.md), deployment in [`deploy/README.md`](./deploy/README.md) and `docker/`.
+The milestones through the community engine nodes and hub, puzzles, endgames and the guided review are implemented (see the plan for the full list); the live app is https://play.daisychess.org (ADR-021). Task-level status is in [`docs/PLAN.md`](./docs/PLAN.md), design decisions in [`docs/DECISIONS.md`](./docs/DECISIONS.md) (ADR-001..), the threat model in [`docs/SECURITY.md`](./docs/SECURITY.md), deployment in [`deploy/README.md`](./deploy/README.md) and `docker/`.
 
-| Area                                                                                                                         | State                                                                                |
-| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Play (board, move list, undo, flip, FEN/PGN import, keyboard navigation)                                                     | done                                                                                 |
-| Browser engine (Stockfish 19 WASM, MultiPV, eval bar, arrows, line preview)                                                  | done                                                                                 |
-| Server engine (native Stockfish 19, WebSocket, limits, Origin check)                                                         | done                                                                                 |
-| Game review (accuracy, eval graph, key moments, annotated PGN export)                                                        | done                                                                                 |
-| Engine registry and multi-engine comparison                                                                                  | done (Stockfish; other UCI engines are configurable on the server)                   |
-| Human-like engine: Lc0 + Maia 1100–1900 on the server (`style: human`, 1-node policy move, move probabilities)               | server done (ADR-019, M23-1); web (play vs Maia, review hints) in progress (M23-2/3) |
-| Theming (board colours, piece sets Cburnett/Letters, coordinates, highlights, sounds, dark/light)                            | done                                                                                 |
-| Accessibility / performance pass                                                                                             | done (axe e2e checks, keyboard-operable tabs; the board itself is mouse/touch only)  |
-| Play a friend via link (rooms on the server: nickname, time control, colour; reconnect, draw/resign/abort/claim, spectators) | server done (ADR-013); web UI in progress (M16-2)                                    |
-| Puzzles (stage 1: lichess puzzle database, rating, daily, rush, filters, offline starter; ADR-023)                           | done (stage 2, puzzles from your own mistakes, included)                             |
-| Endgames (puzzle filter, tablebase in analysis and review, tour stop, endgame trainer; ADR-025)                              | done                                                                                 |
-| Accounts                                                                                                                     | not built (non-goal for v1)                                                          |
+| Area                                                                                                                         | State                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Play (board, move list, undo, flip, FEN/PGN import, keyboard navigation)                                                     | done                                                                                |
+| Browser engine (Stockfish 19 WASM, MultiPV, eval bar, arrows, line preview)                                                  | done                                                                                |
+| Server engine (native Stockfish 19, WebSocket, limits, Origin check)                                                         | done                                                                                |
+| Game review (accuracy, eval graph, key moments, annotated PGN export)                                                        | done                                                                                |
+| Engine registry and multi-engine comparison                                                                                  | done (Stockfish; other UCI engines are configurable on the server)                  |
+| Human-like engine: Lc0 + Maia 1100–1900 on the server (`style: human`, 1-node policy move, move probabilities)               | done (ADR-019: server, play vs Maia, review hints; M23-1..3)                        |
+| Theming (board colours, piece sets Cburnett/Letters, coordinates, highlights, sounds, dark/light)                            | done                                                                                |
+| Accessibility / performance pass                                                                                             | done (axe e2e checks, keyboard-operable tabs; the board itself is mouse/touch only) |
+| Play a friend via link (rooms on the server: nickname, time control, colour; reconnect, draw/resign/abort/claim, spectators) | done (ADR-013, M16-1/2)                                                             |
+| Puzzles (stage 1: lichess puzzle database, rating, daily, rush, filters, offline starter; ADR-023)                           | done (stage 2, puzzles from your own mistakes, included)                            |
+| Endgames (puzzle filter, tablebase in analysis and review, tour stop, endgame trainer; ADR-025)                              | done                                                                                |
+| Accounts                                                                                                                     | not built (non-goal for v1)                                                         |
 
 ---
 
@@ -285,7 +302,7 @@ Protocol (additive, `PROTOCOL_VERSION` stays 1):
 - Batch-analyze every position at configurable depth (server mode recommended).
 - Per-move classification and accuracy %, eval graph over the game, "key moments" list.
 - Export the annotated PGN.
-- **Guided review (M31, ADR-024):** after a review the tour walks through the game and *waits* at the stops that matter: where the game leaves the opening book (the opening, a short description of its family and typical plans, and the book alternatives with "Show book move") and at your own mistakes and blunders ("Stops at White's mistakes · Switch" picks the side; it is guessed from your names, the game ledger or the board orientation). A mistake card gives a one-line explanation from fixed rules over the position, for example "Nd5 hangs the knight on d5: cxd5 takes it.", the better move, the Maia hint when available and a steppable "Best line ◀ ▶" (keys `[` and `]`) on the board. Next / Enter / Space / → continue, Skip jumps to the next stop, Escape stops. The explanations are rules, not engine insight: they name a hung piece, a missed mate or fork, a lost exchange, and say nothing when no rule fits.
+- **Guided review (M31, ADR-024):** after a review the tour walks through the game and _waits_ at the stops that matter: where the game leaves the opening book (the opening, a short description of its family and typical plans, and the book alternatives with "Show book move") and at your own mistakes and blunders ("Stops at White's mistakes · Switch" picks the side; it is guessed from your names, the game ledger or the board orientation). A mistake card gives a one-line explanation from fixed rules over the position, for example "Nd5 hangs the knight on d5: cxd5 takes it.", the better move, the Maia hint when available and a steppable "Best line ◀ ▶" (keys `[` and `]`) on the board. Next / Enter / Space / → continue, Skip jumps to the next stop, Escape stops. The explanations are rules, not engine insight: they name a hung piece, a missed mate or fork, a lost exchange, and say nothing when no rule fits.
 - **"Played like ≈ 1500" (M31, ADR-024 section 5):** under each side's accuracy the review shows what rating the moves resemble. With a Maia-capable server the estimate compares each scored move with what Maia 1100 to 1900 would play (up to 30 undecided, non-book, non-forced moves per side) and shows a likelihood band ("played like ≈ 1540, 1400 to 1700"); without one it falls back to a table from accuracy to rating per speed class ("approximate", muted while a Maia run is under way). It is an estimate from a small sample of one game, not a rating: on a short game or a few positions the band is wide, and the numbers are on the lichess scale, not FIDE or chess.com. It appears only for games with at least 10 scored moves per side, never for the engine's side of a Play-tab game, is written to the stored review record (`elo`) and named in the tour's finish text.
 - Where it runs (Settings → "Review engine", ADR-014): **Auto** (default) reviews on the engine server when it is reachable and the access token is accepted, otherwise in the browser; **Browser** always uses the WASM engine (no network); **Server** always tries the server first. On the server the review gets its own session with the server's maximum threads (`MAX_THREADS`) and is released when the run ends. If the server is unreachable, refuses the token, is busy (session cap) or drops mid-review, the rest of the review runs in the browser (already analysed positions are kept) and the Review tab shows "Server unavailable (reason) — reviewing in the browser" (in Auto a missing/wrong token falls back silently). The progress line says where it runs ("Reviewing on server (Stockfish 19, 8 threads)…").
 - Review cache (ADR-016): finished reviews are stored in the browser (IndexedDB `daisychess-reviews`, in memory only in private mode), keyed by the start position and the moves (headers do not matter). Loading a game that was reviewed before shows its review at once ("Loaded from cache (reviewed 25 Oct, deep, server)") without running an engine; Start with the same or a weaker preset is disabled ("Already reviewed (deep)"); Deep after Fast runs but reuses every position the Fast run already searched to depth 18 or more. Settings → "Review cache" shows the number of stored reviews and clears them.
@@ -359,6 +376,8 @@ Each milestone is broken into GitHub issues by the orchestrator before any imple
 ---
 
 ## 5. Working Model for Claude Code
+
+> **For Claude Code:** this repository is run by an orchestrating Claude Code session that acts as project manager only. It does not implement features itself; it plans, delegates to sub-agents, reviews and integrates. See [`CLAUDE.md`](./CLAUDE.md).
 
 The Claude Code session in this repo is the **project manager / orchestrator**. Its job:
 

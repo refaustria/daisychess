@@ -351,3 +351,15 @@ Order: M32-1 first (package skeleton, types — everything imports it). Then in 
 |---|---|---|---|
 | M33-1 | Make https://c.referee.at a fully independent standalone instance on this host. Web build host by `DAISYCHESS_APP_HOST` (lichess client id via `__APP_HOST__`; default build unchanged). `C_REFEREE_CSP` and map `$daisychess_c_referee_csp`. Vhost `deploy/nginx/c.referee.at.conf`: own cert; 301 from HTTP; `/ws` and `/health` go to 8590; puzzles and endgames served from play's root; no hub routes. Unit `deploy/daisychess-referee.service` (`ROLE=standalone`, own token in `apps/server/.env.referee`, StateDirectory). Add `deploy/deploy-referee.sh`. Remove the hand-added name from the live `daisychess.org` vhost. Also covers the fail2ban ws jail log and the stats site list | senior | done (2026-12-01) |
 | | *Acceptance:* `curl -sI https://c.referee.at/` gives 200 with a valid cert, a CSP with `wss://c.referee.at` and COOP/COEP; HTTP gives 301; daisychess.org, play and the hub health check are unchanged; `nginx -t` is clean; the unit is active on loopback. `ws-smoke` passes with the referee token, and each token is rejected on the other instance. The default build is byte-identical. `pnpm lint && pnpm test` and `check-csp` pass | | |
+
+## M34 — Search visibility of daisychess.org and play.daisychess.org (owner decision 2026-12-31; ADR-027)
+c.referee.at is private to the owner and out of scope: its build stays unchanged.
+
+| ID | Task | Tier | Status |
+|---|---|---|---|
+| M34-1 | `apps/web`: search metadata (title, description, canonical, Open Graph) and a real `robots.txt`, only in the default play.daisychess.org build (not mobile, not `DAISYCHESS_APP_HOST` builds) | worker | done (2026-12-31) |
+| M34-2 | `apps/web`: tab links `#/tab/<TabId>` (ADR-027), on load and on hash change, next to the room, setup and OAuth routes | senior | done (2026-12-31) |
+| M34-3 | `apps/site`: five landing pages (game review, play against Maia, endgame trainer, puzzles from your games, self-hosted), internal links, JSON-LD | worker | done (2026-12-31) |
+| M34-4 | README opening that leads with what DaisyChess does; announcement texts for the owner (kept local, not in the repo) | worker | done (2026-12-31) |
+| M34-5 | Integrate, deploy web then site, verify live, GitHub topics | orchestrator | open |
+| M34-6 | Search Console and Bing Webmaster Tools verification, sitemap submission; announcements | owner | open |

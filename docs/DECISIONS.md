@@ -822,3 +822,16 @@ Hints count as a miss for the rating (lichess rule); the daily puzzle comes from
 - **CSP lockstep.** A CSP change now has three vhosts to keep in step. `check-csp.mjs` covers all of them.
 - **lichess login.** It uses the client id `c.referee.at`. lichess needs no registration for public PKCE clients.
 - **Mobile apps.** They keep talking to play only.
+
+## ADR-027 — Tab links into the web app and one landing page per search intent
+
+**Date:** 2026-12-31. **Status:** accepted.
+
+**Context.** The owner wants DaisyChess to be found by search engines. daisychess.org is static HTML with sound metadata, but all features share one page, and the app has no URL for a single tab, so a page about one feature could only link to the default view. General terms ("chess analysis") are held by chess.com and lichess; specific ones are the realistic target.
+
+**Decision.**
+1. The app opens a tab from `https://play.daisychess.org/#/tab/<TabId>` (ids of `uiStore.ts`). Unknown ids are ignored. The fragment is an entry point only: it is removed after use and tab changes do not write to the URL. `#/room/…`, `#setup-token=…` and the OAuth callback keep precedence.
+2. daisychess.org gets one page per search intent, each with its own content and a tab link. No near-duplicate pages, no invented ratings or reviews in structured data.
+3. Canonical, description and `robots.txt` of the app are emitted only for the default play.daisychess.org build; the mobile and other-host builds (ADR-026) stay as they are.
+
+**Consequences.** `TabId` values used in public links are now an interface: renaming one needs an alias.
