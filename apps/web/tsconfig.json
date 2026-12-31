@@ -12,5 +12,12 @@
       "@daisychess/endgames": ["../../packages/endgames/src/index.ts"]
     }
   },
-  "include": ["src", "vite.config.ts", "vite-plugin-stockfish.ts", "csp.config.d.mts"]
+  "include": [
+    "src",
+    "vite.config.ts",
+    "vite-plugin-stockfish.ts",
+    "vite-plugin-seo.ts",
+    "vite-plugin-seo.test.ts",
+    "csp.config.d.mts"
+  ]
 }

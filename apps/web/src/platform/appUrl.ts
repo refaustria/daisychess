@@ -7,6 +7,8 @@
  */
 import { isSetupHash, schemeSetupToHash } from '../setup/setupLink';
 import { parseRoomHash } from '../room/route';
+import type { TabId } from '../store/uiStore';
+import { parseTabHash } from '../tabs/tabLink';
 import { isNativeApp } from './index';
 
 /** The origin whose links the apps claim (`apple-app-site-association`, `assetlinks.json`). */
@@ -91,14 +93,22 @@ export function roomHashOfUrl(url: string): string | null {
   return h !== null && parseRoomHash(h) !== null ? h : null;
 }
 
+/** The tab of a universal link carrying `#/tab/<id>` (ADR-027), or null (unknown ids too). */
+export function tabOfUrl(url: string): TabId | null {
+  const h = appLinkHash(url);
+  return h === null ? null : parseTabHash(h);
+}
+
 export interface AppUrlRoutes {
   /** Consumes a `#setup-token=…` fragment (token, optional hub). */
   setup(hash: string): void;
   /** Opens the room route (`#/room/<id>`). */
   room(hash: string): void;
+  /** Opens a side-panel tab (`#/tab/<id>`, ADR-027). */
+  tab(tab: TabId): void;
 }
 
-/** Registers the built-in routes: setup links and room links. Returns the unregister function. */
+/** Registers the built-in routes: setup, room and tab links. Returns the unregister function. */
 export function registerBuiltinAppUrlHandlers(routes: AppUrlRoutes): () => void {
   const offs = [
     registerAppUrlHandler(
@@ -113,6 +123,13 @@ export function registerBuiltinAppUrlHandlers(routes: AppUrlRoutes): () => void 
       (u) => {
         const h = roomHashOfUrl(u);
         if (h !== null) routes.room(h);
+      },
+    ),
+    registerAppUrlHandler(
+      (u) => tabOfUrl(u) !== null,
+      (u) => {
+        const t = tabOfUrl(u);
+        if (t !== null) routes.tab(t);
       },
     ),
   ];

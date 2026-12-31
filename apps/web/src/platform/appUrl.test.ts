@@ -9,6 +9,7 @@ import {
   resetAppUrl,
   roomHashOfUrl,
   setupHashOfUrl,
+  tabOfUrl,
 } from './appUrl';
 
 afterEach(resetAppUrl);
@@ -67,11 +68,20 @@ describe('url classification', () => {
     expect(roomHashOfUrl('https://play.daisychess.org/#/room/short')).toBeNull();
     expect(roomHashOfUrl('https://evil.example/#/room/abc')).toBeNull();
   });
+
+  it('recognises tab links', () => {
+    expect(tabOfUrl('https://play.daisychess.org/#/tab/review')).toBe('review');
+    expect(tabOfUrl('https://play.daisychess.org#/tab/settings')).toBe('settings');
+    expect(tabOfUrl('https://play.daisychess.org/#/tab/Review')).toBeNull();
+    expect(tabOfUrl('https://play.daisychess.org/#/room/abcdefgh12345678')).toBeNull();
+    expect(tabOfUrl('https://play.daisychess.org/')).toBeNull();
+    expect(tabOfUrl('https://evil.example/#/tab/review')).toBeNull();
+  });
 });
 
 describe('built-in routes', () => {
   it('routes setup links and valid room links, leaves lichess-callback alone', () => {
-    const routes = { setup: vi.fn(), room: vi.fn() };
+    const routes = { setup: vi.fn(), room: vi.fn(), tab: vi.fn() };
     registerBuiltinAppUrlHandlers(routes);
     const lichess = vi.fn();
     registerAppUrlHandler('org.daisychess.app://lichess-callback', lichess);
@@ -88,10 +98,27 @@ describe('built-in routes', () => {
     expect(dispatchAppUrl('org.daisychess.app://lichess-callback?code=c&state=s')).toBe(1);
     expect(lichess).toHaveBeenCalledTimes(1);
     expect(routes.setup).toHaveBeenCalledTimes(2);
+    expect(routes.tab).not.toHaveBeenCalled();
+  });
+
+  it('routes universal links with #/tab/<id> to the tab route only (ADR-027)', () => {
+    const routes = { setup: vi.fn(), room: vi.fn(), tab: vi.fn() };
+    registerBuiltinAppUrlHandlers(routes);
+    expect(dispatchAppUrl('https://play.daisychess.org/#/tab/review')).toBe(1);
+    expect(routes.tab).toHaveBeenCalledWith('review');
+    expect(dispatchAppUrl('https://play.daisychess.org/?utm=x#/tab/endgames/')).toBe(1);
+    expect(routes.tab).toHaveBeenLastCalledWith('endgames');
+    // Unknown ids, other origins and the scheme are not tab links.
+    expect(dispatchAppUrl('https://play.daisychess.org/#/tab/nope')).toBe(0);
+    expect(dispatchAppUrl('https://evil.example/#/tab/review')).toBe(0);
+    expect(dispatchAppUrl('daisychess://tab/review')).toBe(0);
+    expect(routes.tab).toHaveBeenCalledTimes(2);
+    expect(routes.room).not.toHaveBeenCalled();
+    expect(routes.setup).not.toHaveBeenCalled();
   });
 
   it('ignores unknown URLs', () => {
-    registerBuiltinAppUrlHandlers({ setup: vi.fn(), room: vi.fn() });
+    registerBuiltinAppUrlHandlers({ setup: vi.fn(), room: vi.fn(), tab: vi.fn() });
     expect(dispatchAppUrl('https://play.daisychess.org/portal/')).toBe(0);
     expect(dispatchAppUrl('https://example.com/#setup-token=t')).toBe(0);
   });

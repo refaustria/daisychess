@@ -79,5 +79,61 @@ describe('App', () => {
     expect(screen.getByRole('tab', { name: 'Moves' }).getAttribute('aria-selected')).toBe('true');
     expect(list.scrollLeft).toBe(0);
   });
+
+  describe('tab links (#/tab/<id>, ADR-027)', () => {
+    beforeEach(() => useUiStore.setState({ activeTab: 'moves', tabLinkRequest: 0 }));
+    afterEach(() => history.replaceState(null, '', '/'));
+
+    const selected = () =>
+      screen.getAllByRole('tab').find((t) => t.getAttribute('aria-selected') === 'true')
+        ?.textContent;
+
+    it('on load: opens the tab, removes the fragment, keeps the game', () => {
+      act(() => void useGameStore.getState().makeMove('e2', 'e4'));
+      history.replaceState({ s: 1 }, '', '/?x=1#/tab/review');
+      render(<App />);
+      expect(selected()).toBe('Review');
+      expect(location.hash).toBe('');
+      expect(location.search).toBe('?x=1');
+      expect(history.state).toEqual({ s: 1 });
+      expect(useGameStore.getState().ply).toBe(1);
+    });
+
+    it('on hashchange: switches the tab; an unknown id changes nothing', () => {
+      render(<App />);
+      expect(selected()).toBe('Moves');
+      act(() => {
+        location.hash = '#/tab/nope';
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+      expect(selected()).toBe('Moves');
+      act(() => {
+        location.hash = '#/tab/settings/';
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+      expect(selected()).toBe('Settings');
+      expect(location.hash).toBe('');
+    });
+
+    it('reveals the panel after a link, not after a tab chosen by hand', async () => {
+      render(<App />);
+      const list = screen.getByRole('tablist', { name: 'Game panels' });
+      const into = vi.fn();
+      list.scrollIntoView = into;
+      // Narrow layout: the tab row sits below the fold.
+      list.getBoundingClientRect = () => ({ top: 2000, bottom: 2030, height: 30 }) as DOMRect;
+      document.getElementById('tabpanel-main')!.getBoundingClientRect = () =>
+        ({ top: 2030, bottom: 2400, height: 370 }) as DOMRect;
+      fireEvent.click(screen.getByRole('tab', { name: 'Play' }));
+      await act(() => new Promise((r) => requestAnimationFrame(() => r(undefined))));
+      expect(into).not.toHaveBeenCalled();
+      act(() => {
+        location.hash = '#/tab/review';
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+      await act(() => new Promise((r) => requestAnimationFrame(() => r(undefined))));
+      expect(into).toHaveBeenCalledWith({ block: 'start', inline: 'nearest' });
+    });
+  });
 });
 afterEach(cleanup);

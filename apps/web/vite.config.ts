@@ -12,6 +12,7 @@ import {
   CSP_REPORT_FILE,
   mobileMetaCsp,
 } from './csp.config.mjs';
+import { seoMetadata } from './vite-plugin-seo';
 import { stockfishEngines } from './vite-plugin-stockfish';
 
 const isolation = {
@@ -51,7 +52,10 @@ function cspReportCollector(): Plugin {
 const previewHeaders = {
   ...isolation,
   // 'report-sample' puts the first 40 characters of a blocked script into the report.
-  'Content-Security-Policy': `${buildCsp(['ws://127.0.0.1:*', 'ws://localhost:*'], appHostFromEnv()).replace(
+  'Content-Security-Policy': `${buildCsp(
+    ['ws://127.0.0.1:*', 'ws://localhost:*'],
+    appHostFromEnv(),
+  ).replace(
     "script-src 'self'",
     "script-src 'self' 'report-sample'",
   )}; report-uri ${CSP_REPORT_PATH}`,
@@ -157,7 +161,12 @@ function mobileConfig(): UserConfig {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), stockfishEngines(), cspReportCollector()],
+  plugins: [
+    react(),
+    stockfishEngines(),
+    cspReportCollector(),
+    seoMetadata({ mobile: mode === MOBILE_MODE, host: appHostFromEnv() }),
+  ],
   define: buildInfoDefines(false),
   ...(mode === MOBILE_MODE ? mobileConfig() : {}),
   resolve: {

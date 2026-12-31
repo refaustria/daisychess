@@ -28,6 +28,7 @@ import { usePlayMovableColor } from './components/Play/usePlayBoard';
 import { installAutoReview } from './review/autoReview';
 import { installReviewTour, setEndgameTrainHandler, useTourStore } from './review/tourStore';
 import { installRoomRoute } from './room/roomStore';
+import { installTabRoute, revealTabPanel } from './tabs/tabLink';
 import { useRoomStatus } from './room/useRoomStatus';
 import { useReviewStore } from './review/reviewStore';
 import { selectPrimary, useAnalysisStore } from './store/analysisStore';
@@ -36,7 +37,7 @@ import { useDrillArrows, useDrillMovableColor } from './components/Openings/useD
 import { usePuzzleMovableColor, usePuzzleShapes } from './components/Puzzles/usePuzzleBoard';
 import { useEndgameMovableColor, useEndgameShapes } from './components/Endgames/useEndgameBoard';
 import { openEndgames } from './endgames/navigate';
-import { useUiStore, type TabId } from './store/uiStore';
+import { TAB_IDS, useUiStore, type TabId } from './store/uiStore';
 import {
   currentFen,
   gameStatus,
@@ -79,19 +80,23 @@ const SettingsPanel = lazy(() =>
   import('./components/Settings/SettingsPanel').then((m) => ({ default: m.SettingsPanel })),
 );
 
-const TABS: { id: TabId; label: string }[] = [
-  { id: 'moves', label: 'Moves' },
-  { id: 'play', label: 'Play' },
-  { id: 'openings', label: 'Openings' },
-  { id: 'puzzles', label: 'Puzzles' },
-  { id: 'endgames', label: 'Endgames' },
-  { id: 'live', label: 'Live' },
-  { id: 'friend', label: 'Friend' },
-  { id: 'import', label: 'Import' },
-  { id: 'review', label: 'Review' },
-  { id: 'explorer', label: 'Explorer' },
-  { id: 'settings', label: 'Settings' },
-];
+// One label per TabId (a Record, so a new id without a label does not compile); the row follows
+// the TAB_IDS order.
+const TAB_LABELS: Record<TabId, string> = {
+  moves: 'Moves',
+  play: 'Play',
+  openings: 'Openings',
+  puzzles: 'Puzzles',
+  endgames: 'Endgames',
+  live: 'Live',
+  friend: 'Friend',
+  import: 'Import',
+  review: 'Review',
+  explorer: 'Explorer',
+  settings: 'Settings',
+};
+
+const TABS: { id: TabId; label: string }[] = TAB_IDS.map((id) => ({ id, label: TAB_LABELS[id] }));
 
 /** Scrolls the tab row horizontally so that the tab `id` is fully visible. */
 function revealTab(row: HTMLElement | null, id: TabId): void {
@@ -258,6 +263,8 @@ export function App() {
   useEffect(() => installReviewTour(), []);
   // `#/room/<id>` links open the Friend tab (on load and on hash changes).
   useEffect(() => installRoomRoute(), []);
+  // `#/tab/<id>` links from daisychess.org open that tab (ADR-027; on load and on hash changes).
+  useEffect(() => installTabRoute(), []);
   // The tour's endgame card offers "Train this endgame" (opens the Endgames tab on the group).
   useEffect(() => {
     setEndgameTrainHandler(openEndgames);
@@ -273,6 +280,23 @@ export function App() {
   // The tab row scrolls horizontally on narrow panels: keep the active tab visible (only the row
   // scrolls, never the page, unlike scrollIntoView).
   useEffect(() => revealTab(tabsRef.current, tab), [tab]);
+  // A tab opened by a link: bring its panel on screen (phones, narrow layouts), after layout.
+  const sideRef = useRef<HTMLElement>(null);
+  const tabLinkRequest = useUiStore((s) => s.tabLinkRequest);
+  useEffect(() => {
+    if (tabLinkRequest === 0) return;
+    const frame = requestAnimationFrame(() =>
+      revealTabPanel({
+        tabs: tabsRef.current,
+        panel: document.getElementById('tabpanel-main'),
+        scroller: phone ? sideRef.current : null,
+        viewportHeight: window.innerHeight,
+      }),
+    );
+    return () => cancelAnimationFrame(frame);
+    // Only a new link request reveals; a layout change alone does not scroll.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tabLinkRequest]);
   return (
     <div className={styles.app} data-layout={phone ? 'phone' : undefined}>
       <header className={styles.header}>
@@ -305,7 +329,11 @@ export function App() {
             <ActionBar />
           </Suspense>
         )}
-        <section className={styles.side} data-testid={phone ? 'phone-panel' : undefined}>
+        <section
+          ref={sideRef}
+          className={styles.side}
+          data-testid={phone ? 'phone-panel' : undefined}
+        >
           {!phone && <EngineToggle />}
           {!hideStatus && (
             <p

@@ -2,6 +2,7 @@
 // stores and starts listening in the native shell. Does nothing on the web.
 import { setupActions } from '../setup/runSetupLink';
 import { consumeSetupLink } from '../setup/setupLink';
+import { useUiStore } from '../store/uiStore';
 import { registerPgnFileHandler } from './openedPgn';
 import { installAppUrlRouting, registerBuiltinAppUrlHandlers } from './appUrl';
 
@@ -19,6 +20,9 @@ registerBuiltinAppUrlHandlers({
       globalThis.history.replaceState(null, '', globalThis.location.pathname);
     globalThis.location.hash = hash;
   },
+  // Opened directly (the URL never reaches the WebView's address bar, so there is no fragment to
+  // remove); the App reveals the panel as for a web link.
+  tab: (tab) => useUiStore.getState().openTabFromLink(tab),
 });
 registerPgnFileHandler();
 void installAppUrlRouting().catch(() => undefined);

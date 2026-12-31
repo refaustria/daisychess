@@ -46,7 +46,7 @@ test('loads without console errors, square board, 32 pieces', async ({ page }) =
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   await page.reload();
-  await expect(page).toHaveTitle('DaisyChess');
+  await expect(page).toHaveTitle(/^DaisyChess/);
   await expect(page.locator('piece:not(.ghost)')).toHaveCount(32);
   const board = (await page.locator('cg-board').boundingBox())!;
   expect(board.width).toBeGreaterThan(300);
