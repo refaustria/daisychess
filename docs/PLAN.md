@@ -361,5 +361,5 @@ c.referee.at is private to the owner and out of scope: its build stays unchanged
 | M34-2 | `apps/web`: tab links `#/tab/<TabId>` (ADR-027), on load and on hash change, next to the room, setup and OAuth routes | senior | done (2026-12-31) |
 | M34-3 | `apps/site`: five landing pages (game review, play against Maia, endgame trainer, puzzles from your games, self-hosted), internal links, JSON-LD | worker | done (2026-12-31) |
 | M34-4 | README opening that leads with what DaisyChess does; announcement texts for the owner (kept local, not in the repo) | worker | done (2026-12-31) |
-| M34-5 | Integrate, deploy web then site, verify live, GitHub topics | orchestrator | open |
+| M34-5 | Integrate, deploy web then site, verify live, GitHub topics | orchestrator | done (2026-12-31) |
 | M34-6 | Search Console and Bing Webmaster Tools verification, sitemap submission; announcements | owner | open |
