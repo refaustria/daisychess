@@ -671,7 +671,7 @@ docker compose -f docker/docker-compose.node.yml --env-file docker/.env.node up 
 docker compose -f docker/docker-compose.node.yml logs -f node    # "link: registered with the hub"
 ```
 
-Without a published image (before the first `node-v*` release) build it locally instead: add
+This pulls the published image (amd64 and arm64). To build it locally instead, add
 `--build` to `up` (~2 min on amd64 with 16 cores; Lc0 compiles from source), or
 `--build` with `WITH_MAIA=0` in `.env.node` for an image without Lc0/Maia. Update: `docker compose
 … pull && docker compose … up -d` (or `--build` again); the node drains running searches on stop
