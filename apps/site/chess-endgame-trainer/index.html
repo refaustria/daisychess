@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <!--#head-->
+    <script type="module" src="/src/scripts/page.ts"></script>
+  </head>
+  <body data-page="chess-endgame-trainer">
+    <!--#header-->
+    <main id="main" tabindex="-1">
+      <header class="page-hero">
+        <div class="container">
+          <!--#breadcrumb-->
+          <p class="eyebrow">Endgames</p>
+          <h1>Chess endgame trainer: practise against perfect defence</h1>
+          <p class="lead">Reading about the Lucena position is one thing; winning it against an opponent that never errs is another. In the endgame trainer you play 16 lessons against a tablebase, which always finds the best defence, and learn by doing.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="{{APP_URL}}/#/tab/endgames">Train endgames <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </header>
+
+      <section class="section-tight">
+        <div class="container">
+          <article class="prose">
+            <h2>What a tablebase is, and why it makes a good teacher</h2>
+            <p>An endgame tablebase is a database that holds the exact result of every position with few pieces on the board, computed by working backwards from checkmate. DaisyChess uses Syzygy tables. Against it, you cannot hope for a lucky mistake: if your plan is sound you win or hold the draw, and if it is not, the opponent punishes it at once. A lesson is finished when you have reached the goal, which is either to win or to hold a draw.</p>
+
+            <h2>The 16 lessons</h2>
+            <ul>
+              <li><strong>Basic mates (4):</strong> king and queen, king and rook, two bishops, and bishop plus knight against a bare king.</li>
+              <li><strong>King and pawn (4):</strong> the opposition, the key squares, the rule of the square and the rook pawn.</li>
+              <li><strong>Queen against pawn (2):</strong> a knight pawn and a rook pawn on the seventh rank.</li>
+              <li><strong>Rook endgames (6):</strong> the Lucena position, the Philidor position, the Vancura position, the cut-off king, short-side defence and the a-pawn.</li>
+            </ul>
+            <p>Some lessons ask you to win, others to defend, because knowing how to save a half point matters as much as converting a win.</p>
+
+            <h2>How to practise</h2>
+            <ol>
+              <li>Open the <a href="{{APP_URL}}/#/tab/endgames">Endgames tab</a> and pick a lesson.</li>
+              <li>Read the short explanation and the goal. Every lesson has a move budget: winning lessons say &ldquo;checkmate within N moves&rdquo;, drawing lessons &ldquo;hold the draw for N moves&rdquo;, and a counter shows how many are left.</li>
+              <li>Play your side on the board. The tablebase answers with its best defence every time.</li>
+              <li>If you are stuck, ask for a hint, which highlights the piece to move, or take a move back and try another idea.</li>
+              <li>Your progress is saved on your device, so you can leave and come back to the next lesson.</li>
+            </ol>
+
+            <h2>Offline use and downloads</h2>
+            <p>The tables for the basic mates, the king and pawn lessons and the queen against pawn lessons are small (about 0.8 MB) and ship inside the app, so those lessons work without a connection. The six rook endgames need either an optional download of about 21 MB, which you start yourself, or, with the default tablebase setting, an internet connection so that the missing positions are looked up in the public lichess tablebase. Downloaded files are checked against a stored checksum before they are used, and nothing is sent about you when you download them.</p>
+
+            <h2>Tablebases in analysis and review</h2>
+            <p>Outside the trainer, DaisyChess shows the exact result when a position has seven pieces or fewer and no castling rights: the eval bar shows the true outcome, and a panel lists win, draw or loss for each move. In a review, moves that threw away a won position are flagged. A setting decides where these answers come from. With the default, the position is sent from your browser to the public lichess tablebase service, which then sees that position and your IP address and nothing else. With the local-only setting, nothing is sent and only the tables on your device are used; with off, tablebases are not used in analysis at all.</p>
+
+            <h2>What it cannot do</h2>
+            <ul>
+              <li>It teaches 16 chosen endgames. It is not a place to set up any position and drill it.</li>
+              <li>With local-only lookups, positions in analysis are answered only if the tables for them are on your device; the bundled and downloaded ones cover the trainer's families, not every seven-piece position.</li>
+              <li>A tablebase says what is true, not why. The lessons add short explanations, but for a deeper understanding you still need to play the positions yourself, which is the point of the trainer.</li>
+              <li>There is no rating or ranking: progress is a personal record on your own device.</li>
+            </ul>
+
+            <h2>Questions</h2>
+            <h3>Is the endgame trainer free?</h3>
+            <p>Yes, like the rest of DaisyChess. There is no account and no premium tier.</p>
+            <h3>Does it need a server?</h3>
+            <p>Not a DaisyChess server. The tablebase is probed in your browser from the table files on your device. Only when a position is missing locally and the setting allows it, the lesson asks the lichess tablebase, as described above.</p>
+            <h3>Can I take a move back?</h3>
+            <p>Yes. Takeback and hints are part of every lesson, and the app counts your mistakes and hints.</p>
+            <h3>What does the move budget mean?</h3>
+            <p>The goal line states the target: checkmate within a number of moves in a winning lesson, or surviving a number of the opponent&rsquo;s moves in a drawing lesson. It keeps you from shuffling aimlessly, and shows how many moves remain.</p>
+
+            <h2>Related</h2>
+            <p>Find out which endgames you actually lose by <a href="/chess-game-review/">reviewing your games</a>, then practise tactics with <a href="/chess-puzzles-from-your-games/">puzzles from your own mistakes</a>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section cta-final" aria-labelledby="cta-title">
+        <div class="container">
+          <!--#daisy-->
+          <h2 id="cta-title">Win the endgames you should win.</h2>
+          <p class="lead">Free, no ads, no account. Runs in any modern browser.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="{{APP_URL}}/#/tab/endgames">Open the Endgames tab <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!--#footer-->
+  </body>
+</html>

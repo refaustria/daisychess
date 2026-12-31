@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <!--#head-->
+    <script type="module" src="/src/scripts/page.ts"></script>
+  </head>
+  <body data-page="self-hosted-chess-analysis">
+    <!--#header-->
+    <main id="main" tabindex="-1">
+      <header class="page-hero">
+        <div class="container">
+          <!--#breadcrumb-->
+          <p class="eyebrow">Self-hosting</p>
+          <h1>Self-hosted chess analysis with your own Stockfish server</h1>
+          <p class="lead">DaisyChess is free software, so you do not have to rely on anybody else&rsquo;s machine. Run the web app together with a native, multi-threaded Stockfish 19 server at home, in your club or on a rented host, and keep your games on hardware you control.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="{{REPO_URL}}">Get the source code <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-lg" href="{{REPO_URL}}/blob/main/deploy/README.md">Deployment guide</a>
+          </div>
+        </div>
+      </header>
+
+      <section class="section-tight">
+        <div class="container">
+          <article class="prose">
+            <h2>Two ways to analyse</h2>
+            <p>The browser engine, Stockfish compiled to WebAssembly, needs no server at all. A server adds native Stockfish with more threads and memory, which helps on a phone, a tablet or an old laptop, and it lets several people share one strong machine. The app can switch between the two at any time.</p>
+
+            <h2>Start it with Docker Compose</h2>
+            <p>You need Docker with Compose and a clone of the repository. From the repository root:</p>
+            <pre aria-label="Shell commands to start DaisyChess with Docker"><code>git clone {{REPO_URL}}
+cd daisychess
+docker compose -f docker/docker-compose.yml up --build -d
+<span class="c"># web app, /ws and /health on http://localhost:8080</span></code></pre>
+            <p>This builds two containers. The <code>server</code> container runs Node with the Stockfish 19 binary that is fetched while the image is built, as an unprivileged user with a read-only file system and no extra capabilities. The <code>web</code> container serves the app with nginx and forwards <code>/ws</code> and <code>/health</code> to the server; the engine port itself is not published. Stop it with <code>docker compose -f docker/docker-compose.yml down</code>.</p>
+
+            <h2>Tune it for your machine</h2>
+            <p>The settings are in <code>docker/server.env</code>. The defaults allow four sessions at once and cap a search at four threads and 512 MB of hash. Keep the number of sessions times the threads at or below your CPU count, and make sure the hash multiplied by the concurrent engines fits in memory. Other settings in the same file limit the search depth and number of lines. Finished game reviews are stored in a volume with a size limit of 5 GB by default.</p>
+            <p>By default the server is open to everyone who can reach it. To restrict analysis, set <code>ACCESS_TOKEN</code>; clients then enter the token in the app&rsquo;s Settings. If the web app is hosted at another address than the server, set <code>ALLOWED_ORIGINS</code> accordingly.</p>
+
+            <h2>Run it without Docker</h2>
+            <p>With Node 20 or later and pnpm you can build everything yourself.</p>
+            <pre aria-label="Shell commands to run DaisyChess for development"><code>pnpm install
+pnpm fetch-engines  <span class="c"># Stockfish 19, checksum-verified</span>
+pnpm dev:server     <span class="c"># engine server on 127.0.0.1:8580</span>
+pnpm dev:web        <span class="c"># web app on http://localhost:5180</span></code></pre>
+            <p>For a public installation with nginx, TLS certificates and a systemd service, follow the <a href="{{REPO_URL}}/blob/main/deploy/README.md">deployment guide</a>, which describes how this site&rsquo;s own host is set up.</p>
+
+            <h2>What it cannot do</h2>
+            <ul>
+              <li>The Docker Compose server runs Stockfish only. The human-like Maia opponents need the Lc0 engine and the Maia networks, which you get with <code>pnpm fetch-engines</code> and <code>pnpm build-lc0</code>, or with the community node image.</li>
+              <li>The compose setup serves plain HTTP on port 80 inside the container. Put a reverse proxy with TLS in front of it before you expose it beyond your own network.</li>
+              <li>You operate it: updates and the security of the host are your job. The stored reviews are reproducible data, so the volume does not need a backup.</li>
+              <li>There are no user accounts. Access is controlled by the optional token and by your network.</li>
+            </ul>
+
+            <h2>Questions</h2>
+            <h3>Is self-hosting free?</h3>
+            <p>Yes. DaisyChess is licensed under the GPL-3.0-or-later. The only cost is the machine you run it on.</p>
+            <h3>How much hardware do I need?</h3>
+            <p>Follow the sizing rule above: sessions times threads should not exceed your CPUs, and the hash of all running engines must fit in memory. For comparison, the documentation for community nodes names 1 CPU and 512 MB as the minimum and 2 or more CPUs and 1 GB as the recommendation.</p>
+            <h3>Can I share my server with other players?</h3>
+            <p>For friends, give them the address and a token. To lend your engines to the whole community without opening a port, run a <a href="/nodes/">community node</a> instead.</p>
+            <h3>Where do my games go?</h3>
+            <p>Positions are processed on your own server, and finished reviews contain moves and evaluations only. The <a href="/privacy/">privacy policy</a> describes the hosted service; on your own installation, you decide.</p>
+
+            <h2>Related</h2>
+            <p>Look at what the engine produces in a <a href="/chess-game-review/">free game review</a>, or read about the <a href="/open-source/">licence and third-party components</a>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section cta-final" aria-labelledby="cta-title">
+        <div class="container">
+          <!--#daisy-->
+          <h2 id="cta-title">Your engine, your rules.</h2>
+          <p class="lead">Free software. Try the hosted app first, or start your own in one command.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="{{REPO_URL}}">Source code <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-lg" href="{{APP_URL}}">Open the web app</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!--#footer-->
+  </body>
+</html>

@@ -69,7 +69,7 @@ describe('partials', () => {
     expect(head).toContain(`<link rel="canonical" href="${SITE_URL}/" />`);
     expect(head).toContain(`<meta property="og:image" content="${SITE_URL}/og.png" />`);
     expect(head).toContain('twitter:card" content="summary_large_image"');
-    expect(head).toContain('<title>DaisyChess — free, open-source chess analysis</title>');
+    expect(head).toContain('<title>DaisyChess — free chess analysis and game review</title>');
     expect(head).not.toContain('noindex');
     expect(head).toContain('<script src="/theme-init.js"></script>');
   });

@@ -5,6 +5,7 @@ import {
   APP_URL,
   CONTACT_EMAIL,
   HUB_LINK_URL,
+  LANDING_PAGES,
   PAGES,
   PORTAL_URL,
   REPO_URL,
@@ -67,6 +68,85 @@ export function renderStores(android: string | null = androidAppUrl, ios: string
   return `<ul class="store-row" aria-label="Mobile apps">${items.join('')}</ul>`;
 }
 
+/**
+ * Serialises structured data for a `<script type="application/ld+json">` block. The block is data,
+ * not script (the CSP needs no change), but the text sits inside HTML: `<`, `>` and `&` are written
+ * as \u escapes so that no value can close the element or open a comment, and so are the line
+ * separators U+2028/U+2029.
+ */
+export function jsonLdScript(data: unknown): string {
+  const json = JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+  return `<script type="application/ld+json">${json}</script>`;
+}
+
+/** Structured data of the home page: WebSite, Organization and the free WebApplication. */
+export function homeJsonLd(): object {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        url: `${SITE_URL}/`,
+        name: 'DaisyChess',
+        inLanguage: 'en',
+        publisher: { '@id': `${SITE_URL}/#organization` },
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${SITE_URL}/#organization`,
+        name: 'DaisyChess',
+        url: `${SITE_URL}/`,
+        logo: `${SITE_URL}/brand/icon-512.png`,
+        sameAs: [REPO_URL],
+      },
+      {
+        '@type': 'WebApplication',
+        '@id': `${APP_URL}/#app`,
+        name: 'DaisyChess',
+        url: `${APP_URL}/`,
+        description: PAGES.find((p) => p.key === 'home')?.description,
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (modern web browser)',
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+        license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+        publisher: { '@id': `${SITE_URL}/#organization` },
+      },
+    ],
+  };
+}
+
+/** BreadcrumbList of a landing page: Home, then the page. */
+export function breadcrumbJsonLd(page: PageMeta): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: page.crumb ?? page.title, item: canonicalUrl(page) },
+    ],
+  };
+}
+
+/** The JSON-LD block of a page, or an empty string. */
+export function renderJsonLd(page: PageMeta): string {
+  if (page.key === 'home') return jsonLdScript(homeJsonLd());
+  if (page.crumb !== undefined) return jsonLdScript(breadcrumbJsonLd(page));
+  return '';
+}
+
+/** Visible breadcrumb trail of a landing page (the `<!--#breadcrumb-->` directive). */
+export function renderBreadcrumb(page: PageMeta): string {
+  if (page.crumb === undefined) return '';
+  return `<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><span aria-current="page">${escapeHtml(page.crumb)}</span></li></ol></nav>`;
+}
+
 export function renderHead(page: PageMeta): string {
   const title = escapeHtml(page.title);
   const desc = escapeHtml(page.description);
@@ -104,6 +184,8 @@ export function renderHead(page: PageMeta): string {
     `<meta name="twitter:description" content="${desc}" />`,
     `<meta name="twitter:image" content="${og}" />`,
   ];
+  const ld = page.index ? renderJsonLd(page) : '';
+  if (ld) lines.push(ld);
   return lines.join('\n    ');
 }
 
@@ -173,6 +255,10 @@ export function renderFooter(): string {
             ['/nodes/', 'Community nodes'],
             [PORTAL_URL, 'Operator portal'],
           ])}
+          ${col(
+            'Guides',
+            LANDING_PAGES.map((p): [string, string] => [p.path, escapeHtml(p.crumb ?? p.title)]),
+          )}
           ${col('Project', [
             ['/open-source/', 'Open source'],
             [REPO_URL, 'Source code'],
@@ -202,6 +288,7 @@ export function renderFooter(): string {
 export function applyPartials(html: string, page: PageMeta): string {
   const out = html
     .replace('<!--#head-->', renderHead(page))
+    .replace('<!--#breadcrumb-->', renderBreadcrumb(page))
     .replace('<!--#header-->', renderHeader(page.key))
     .replace('<!--#footer-->', renderFooter())
     .replace('<!--#stores-->', renderStores())

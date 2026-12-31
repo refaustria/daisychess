@@ -1238,6 +1238,12 @@ pre .c {
   margin-bottom: 0;
 }
 
+/* Hero call to action of the search landing pages: same gap as the home hero's lead. */
+.page-hero .lead + .cta-row {
+  margin-top: 2rem;
+  margin-bottom: 0;
+}
+
 .steps {
   counter-reset: step;
   display: grid;
@@ -1554,7 +1560,7 @@ dl.facts dd {
 
 .footer-nav {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
 }
 
@@ -1602,12 +1608,35 @@ dl.facts dd {
   .footer-inner {
     grid-template-columns: 1fr;
   }
-}
 
-@media (max-width: 520px) {
   .footer-nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Breadcrumb trail on the search landing pages. */
+.breadcrumb {
+  margin-bottom: 20px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumb li + li::before {
+  content: '/';
+  margin-right: 8px;
+}
+
+.breadcrumb a {
+  color: inherit;
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -1782,4 +1811,9 @@ main:focus {
 
 .not-found .lead {
   margin-inline: auto;
+}
+
+/* Link to a search landing page at the end of a feature group. */
+.group-more {
+  margin: 20px 0 0;
 }

@@ -31,17 +31,22 @@ export interface PageMeta {
   sitemap: boolean;
   /** Search engines may index it. */
   index: boolean;
+  /**
+   * Set on the search landing pages (ADR-027): the short name used in the breadcrumb (BreadcrumbList
+   * JSON-LD and the visible trail) and in the footer "Guides" column.
+   */
+  crumb?: string;
 }
 
 const DEFAULT_DESCRIPTION =
-  'DaisyChess is a free, open-source chess app: analyse with Stockfish in your browser, review your games, train openings and play humans or human-like Maia bots. No ads, no tracking.';
+  'Free chess analysis and game review in your browser: Stockfish, human-like Maia bots, openings, puzzles, endgames. Open source, no ads, no tracking.';
 
 export const PAGES: readonly PageMeta[] = [
   {
     key: 'home',
     file: 'index.html',
     path: '/',
-    title: 'DaisyChess — free, open-source chess analysis',
+    title: 'DaisyChess — free chess analysis and game review',
     description: DEFAULT_DESCRIPTION,
     sitemap: true,
     index: true,
@@ -52,9 +57,64 @@ export const PAGES: readonly PageMeta[] = [
     path: '/features/',
     title: 'Features — DaisyChess',
     description:
-      'Everything DaisyChess does: live Stockfish analysis, automatic game review, an openings trainer with spaced repetition, play vs Maia and friends, game import and the opening explorer.',
+      'Everything DaisyChess does: Stockfish analysis, automatic game review, openings trainer, puzzles, endgames, play vs Maia and friends, game import.',
     sitemap: true,
     index: true,
+  },
+  {
+    key: 'chess-game-review',
+    file: 'chess-game-review/index.html',
+    path: '/chess-game-review/',
+    title: 'Free chess game review: chess.com, lichess, PGN — DaisyChess',
+    description:
+      'Review any chess game for free: import from chess.com or lichess, or paste a PGN. Stockfish rates every move and shows the better line.',
+    sitemap: true,
+    index: true,
+    crumb: 'Game review',
+  },
+  {
+    key: 'play-against-maia',
+    file: 'play-against-maia/index.html',
+    path: '/play-against-maia/',
+    title: 'Play against Maia, the human-like chess bot — DaisyChess',
+    description:
+      'Play Maia, the chess engine that plays like a human of 1100 to 1900: how the levels work, how to start a game, and what needs a server.',
+    sitemap: true,
+    index: true,
+    crumb: 'Play against Maia',
+  },
+  {
+    key: 'chess-endgame-trainer',
+    file: 'chess-endgame-trainer/index.html',
+    path: '/chess-endgame-trainer/',
+    title: 'Chess endgame trainer with tablebases — DaisyChess',
+    description:
+      'Practise 16 chess endgames, from K+Q mate to the Lucena position, against a tablebase that always defends perfectly. Free, with offline basics.',
+    sitemap: true,
+    index: true,
+    crumb: 'Endgame trainer',
+  },
+  {
+    key: 'chess-puzzles-from-your-games',
+    file: 'chess-puzzles-from-your-games/index.html',
+    path: '/chess-puzzles-from-your-games/',
+    title: 'Chess puzzles from your own mistakes — DaisyChess',
+    description:
+      'Turn the tactics you missed in your reviewed games into personal puzzles that come back until you solve them. Free; the data stays on your device.',
+    sitemap: true,
+    index: true,
+    crumb: 'Puzzles from your games',
+  },
+  {
+    key: 'self-hosted-chess-analysis',
+    file: 'self-hosted-chess-analysis/index.html',
+    path: '/self-hosted-chess-analysis/',
+    title: 'Self-hosted chess analysis with Stockfish — DaisyChess',
+    description:
+      'Run your own chess analysis server: DaisyChess with native Stockfish 19 in one Docker Compose command. Free software, GPL-3.0-or-later.',
+    sitemap: true,
+    index: true,
+    crumb: 'Self-hosted analysis',
   },
   {
     key: 'nodes',
@@ -149,6 +209,9 @@ export const PAGES: readonly PageMeta[] = [
     index: false,
   },
 ];
+
+/** The five search landing pages (ADR-027), in display order. */
+export const LANDING_PAGES: readonly PageMeta[] = PAGES.filter((p) => p.crumb !== undefined);
 
 export function pageByFile(file: string): PageMeta | undefined {
   const norm = file.replace(/\\/g, '/').replace(/^\/+/, '');

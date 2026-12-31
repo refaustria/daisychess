@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <!--#head-->
+    <script type="module" src="/src/scripts/page.ts"></script>
+  </head>
+  <body data-page="play-against-maia">
+    <!--#header-->
+    <main id="main" tabindex="-1">
+      <header class="page-hero">
+        <div class="container">
+          <!--#breadcrumb-->
+          <p class="eyebrow">Human-like opponents</p>
+          <h1>Play against Maia, a human-like chess engine</h1>
+          <p class="lead">Most engines get weaker by playing worse moves at random. Maia is different: it was trained on lichess games to play the move a player of a given rating would most likely play. Pick a level from 1100 to 1900 and play it with a clock.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="{{APP_URL}}/#/tab/play">Play Maia <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </header>
+
+      <section class="section-tight">
+        <div class="container">
+          <article class="prose">
+            <h2>What Maia is</h2>
+            <p>Maia is a research project of the CSSLab and is released under the GPL-3.0. It is a set of nine neural networks for the Lc0 engine, one for each rating from 1100 to 1900 in steps of 100. Each network learned to predict which move lichess players of that rating play in a given position.</p>
+            <p>DaisyChess asks the network for its single most likely move and adds no calculation of its own. That is why a Maia game feels different from a handicapped Stockfish: the opponent develops pieces, trades and makes the kind of slips that players at that level make, rather than playing perfect moves with a random blunder now and then.</p>
+
+            <h2>How to play it</h2>
+            <ol>
+              <li>Open the <a href="{{APP_URL}}/#/tab/play">Play tab</a>.</li>
+              <li>Choose your colour, and optionally a time control from bullet to classical with increment.</li>
+              <li>In the <strong>Strength</strong> menu, open the group <strong>Human-like (server)</strong> and pick a level, for example Maia 1500.</li>
+              <li>Leave <strong>Vary moves</strong> on if you do not want Maia to always choose its most likely move; switch it off for the single most likely move each time.</li>
+              <li>Start the game. When it ends, DaisyChess reviews it in the background and offers it in the Review tab.</li>
+            </ol>
+            <p>The Review tab can also use Maia on your own games: for each mistake it shows, when a server is available, the move players at your level most often choose in that position, so you can tell a common slip from a rare one.</p>
+
+            <h2>Needs a server</h2>
+            <p>Maia does not run in your browser. It runs on a DaisyChess engine server or a community node that has the Lc0 program and the Maia networks installed, and the app reaches it with an access token that you get from a node operator (a friend, a club or the shared pool) through a setup link. Without server access the Maia levels are listed as unavailable with the reason next to them, and Stockfish at any strength still works in your browser. Servers that you set up from the Docker Compose files of this project run Stockfish only; Maia is part of the node image or a manual build, described in the <a href="/self-hosted-chess-analysis/">self-hosting guide</a> and on the <a href="/nodes/">community nodes</a> page.</p>
+
+            <h2>What it cannot do</h2>
+            <ul>
+              <li>Only the nine levels from 1100 to 1900 exist. There is no weaker or stronger Maia.</li>
+              <li>The levels belong to the lichess rating scale. They are not FIDE or chess.com ratings, and a game against Maia changes no rating of yours, since DaisyChess has no accounts.</li>
+              <li>Because Maia predicts instead of calculating, one game says little about your strength. It is a sparring partner, not a test.</li>
+              <li>It does not search for the best move. If you want an opponent that calculates as deeply as possible, choose Stockfish in the same menu.</li>
+            </ul>
+
+            <h2>Questions</h2>
+            <h3>How is Maia different from Stockfish at a low rating?</h3>
+            <p>A weakened Stockfish still chooses among moves that an engine finds attractive. Maia chooses the move that real players of that rating chose in similar positions, which is why its mistakes look human.</p>
+            <h3>Do I need an account?</h3>
+            <p>No. You need the server access described above for the Maia levels, but no account or sign-up.</p>
+            <h3>Why are the Maia levels greyed out for me?</h3>
+            <p>The app could not reach a server that offers Maia, or has no valid token on this device. The text next to the level says which. Add a token in Settings or open a setup link from a node operator.</p>
+            <h3>Is Maia free software?</h3>
+            <p>Yes. The Maia networks and Lc0 are both GPL-3.0 projects, and DaisyChess credits them on the <a href="/open-source/">open source page</a>.</p>
+
+            <h2>Related</h2>
+            <p>After a game, <a href="/chess-game-review/">review it for free</a> to see where it turned, or train what went wrong with <a href="/chess-puzzles-from-your-games/">puzzles from your own games</a>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section cta-final" aria-labelledby="cta-title">
+        <div class="container">
+          <!--#daisy-->
+          <h2 id="cta-title">Find a sparring partner at your level.</h2>
+          <p class="lead">Free, no ads, no account. Runs in any modern browser.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="{{APP_URL}}/#/tab/play">Open the Play tab <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!--#footer-->
+  </body>
+</html>

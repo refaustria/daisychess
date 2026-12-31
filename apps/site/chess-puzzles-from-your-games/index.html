@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <!--#head-->
+    <script type="module" src="/src/scripts/page.ts"></script>
+  </head>
+  <body data-page="chess-puzzles-from-your-games">
+    <!--#header-->
+    <main id="main" tabindex="-1">
+      <header class="page-hero">
+        <div class="container">
+          <!--#breadcrumb-->
+          <p class="eyebrow">Puzzles</p>
+          <h1>Chess puzzles from your own games and mistakes</h1>
+          <p class="lead">A puzzle book teaches patterns from other people&rsquo;s games. This one teaches yours: DaisyChess takes the mistakes it found in your reviewed games and turns the missed tactics into puzzles that come back until you can solve them.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="{{APP_URL}}/#/tab/puzzles">Open puzzles <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </header>
+
+      <section class="section-tight">
+        <div class="container">
+          <article class="prose">
+            <h2>How a mistake becomes a puzzle</h2>
+            <p>When a game is reviewed, every move gets a class. Moves classed as a mistake (10 to 20 percentage points of winning chances lost) or a blunder (more than 20) are the candidates. For each one, DaisyChess searches the position again and checks whether the better move is clearly better than the alternatives and whether the line that follows can be solved by finding good moves, one after the other. If it can, the position becomes a puzzle: you play the move you missed, and the opponent&rsquo;s best replies follow.</p>
+
+            <h2>How to use it</h2>
+            <ol>
+              <li>Review some of your games first. <a href="/chess-game-review/">Import and review</a> a few from lichess, chess.com or a PGN.</li>
+              <li>Open the <a href="{{APP_URL}}/#/tab/puzzles">Puzzles tab</a> and switch to <strong>Your mistakes</strong>.</li>
+              <li>If the app cannot tell which side you played in a game, it asks once for that game. Games you skip are not searched.</li>
+              <li>Press <strong>Find puzzles in my games</strong>. The search runs only when you ask for it and shows its progress. Puzzles found so far are kept if you cancel.</li>
+              <li>Solve them. Press <strong>Train due</strong> to go through everything that is due. A puzzle you solve returns later, and one you miss returns sooner.</li>
+            </ol>
+            <p>Besides your own puzzles, the same tab has puzzles from the public lichess puzzle database, a daily puzzle and a timed Rush mode, with a built-in starter set for offline use.</p>
+
+            <h2>What stays where</h2>
+            <p>The puzzles, their schedule and the small list of your games (names, moves and the side you played) are stored in your browser. If you configured a review server token, the app may fetch your own stored reviews from that server. Nothing else about your games is uploaded. The engine search that checks a candidate runs in your browser or on the server you chose in Settings. The app pauses it while you are playing a game.</p>
+
+            <h2>What it cannot do</h2>
+            <ul>
+              <li>It only looks at games that you reviewed. Unreviewed games produce nothing.</li>
+              <li>Not every mistake becomes a puzzle. Positions are left out when only one legal move exists, when the best move is not clearly better than the second best, when the line cannot be cut into a clean solution, or when even the best move leaves you with less than a 20 percent chance of winning.</li>
+              <li>Mistakes of the opponent are ignored, and so are games where the app does not know your side.</li>
+              <li>Puzzles from your mistakes are unrated and do not change your puzzle rating.</li>
+              <li>The search takes time on a slow device. If a review is still running, the search waits for it.</li>
+            </ul>
+
+            <h2>Questions</h2>
+            <h3>Do I need an account?</h3>
+            <p>No. There is no account, and your puzzle data stays on your device.</p>
+            <h3>How many games do I need?</h3>
+            <p>One reviewed game is enough to start. More games give more puzzles.</p>
+            <h3>Does it work offline?</h3>
+            <p>Solving stored puzzles does not need a connection. Finding new ones needs your reviews, and the engine search, which can run in the browser.</p>
+            <h3>How does the app know which side I played?</h3>
+            <p>From how the game was played inside DaisyChess, or by matching the player names against your lichess login, the usernames you imported with and a list of your own names. If none of these fits, it asks.</p>
+
+            <h2>Related</h2>
+            <p>Train the endgames that show up in your games with the <a href="/chess-endgame-trainer/">endgame trainer</a>, or <a href="/play-against-maia/">play a human-like bot</a> to practise at your own level.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section cta-final" aria-labelledby="cta-title">
+        <div class="container">
+          <!--#daisy-->
+          <h2 id="cta-title">Fix the mistakes you really make.</h2>
+          <p class="lead">Free, no ads, no account. Runs in any modern browser.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="{{APP_URL}}/#/tab/puzzles">Open the Puzzles tab <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!--#footer-->
+  </body>
+</html>

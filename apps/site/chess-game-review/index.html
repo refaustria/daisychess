@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <!--#head-->
+    <script type="module" src="/src/scripts/page.ts"></script>
+  </head>
+  <body data-page="chess-game-review">
+    <!--#header-->
+    <main id="main" tabindex="-1">
+      <header class="page-hero">
+        <div class="container">
+          <!--#breadcrumb-->
+          <p class="eyebrow">Game review</p>
+          <h1>Free chess game review for chess.com, lichess and PGN games</h1>
+          <p class="lead">Load a game, and DaisyChess checks every move with Stockfish: who played how accurately, where the game turned, what the better move was and why. No account, and your game stays in your browser unless you add a server token.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="{{APP_URL}}/#/tab/import">Review a game <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </header>
+
+      <section class="section-tight">
+        <div class="container">
+          <article class="prose">
+            <h2>What a review tells you</h2>
+            <p>Every move is classified as best, excellent, good, inaccuracy, mistake or blunder (forced moves are marked as such). A mistake is a move that gives away between 10 and 20 percentage points of winning chances, a blunder more than 20. From those classes the review builds:</p>
+            <ul>
+              <li>an accuracy figure for White and for Black, and an evaluation graph of the whole game with the key moments marked;</li>
+              <li>for each mistake or blunder, the move you played, the better move, the line behind it and a one-sentence reason when a rule fits, for example that a piece was left hanging;</li>
+              <li>the opening by name and the move where the game left the book, plus what leaving it cost;</li>
+              <li>for games that carry clock times, the time spent on each move and a mark on mistakes made in time trouble;</li>
+              <li>a guided tour that stops at the opening exit and at your own mistakes, and an annotated PGN you can export.</li>
+            </ul>
+
+            <h2>How to review a game, step by step</h2>
+            <ol>
+              <li>Open the <a href="{{APP_URL}}/#/tab/import">Import tab</a> of the app.</li>
+              <li>Get your game in. Either paste PGN text or drop a <code>.pgn</code> file, or pick lichess or chess.com, type your username and fetch your recent games, newest first. The usernames are sent from your browser to the public lichess and chess.com interfaces, not to DaisyChess.</li>
+              <li>Open a game. The app switches to the Review tab and starts a fast review by itself, at about a third of a second per position.</li>
+              <li>Press play on the guided tour, or click through the moves. Arrows on the board show the played and the better move.</li>
+              <li>If you want more depth, run a Deep review (search depth 18) and export the annotated PGN when you are done.</li>
+            </ol>
+            <p>Games you finish inside DaisyChess, against the engine, a friend or on lichess, are reviewed automatically when they end.</p>
+
+            <h2>Where the analysis runs</h2>
+            <p>By default Stockfish 19 runs as WebAssembly in your own browser, so the game never leaves your device. If a DaisyChess server or a community node is set up in Settings with an access token, the review can run there instead, which is faster on a phone or an old laptop; the app tells you which machine does the work, and falls back to the browser if the server is unavailable. Finished reviews are kept on your device, so a game you looked at before opens instantly. With a server, reviews are also stored there. They contain moves and evaluations only, no names or PGN headers.</p>
+
+            <h2>What it cannot do</h2>
+            <ul>
+              <li>The fast review is a quick pass. It can rate a move differently from a deep run, so run Deep on the games that matter.</li>
+              <li>The explanations come from fixed rules over the position, such as a hanging piece, a missed mate or a lost exchange. When no rule fits, the card shows the better move and line and says nothing more.</li>
+              <li>The &ldquo;played like about 1500&rdquo; estimate needs at least 10 scored moves per side. It is an estimate from one game on the lichess rating scale, not a rating, and not a FIDE or chess.com number. Without a Maia-capable server it falls back to a rough table based on accuracy.</li>
+              <li>While a live lichess game or a game against a friend is running, reviews stay off, so the engine cannot help you during play.</li>
+              <li>There is no account, so nothing follows you between devices except reviews that were stored on a server.</li>
+            </ul>
+
+            <h2>Questions</h2>
+            <h3>Is the game review really free?</h3>
+            <p>Yes. DaisyChess has no premium tier and no paywalled analysis, and the code is open under the GPL-3.0-or-later.</p>
+            <h3>Can I review games from chess.com and lichess?</h3>
+            <p>Yes. Fetch them by username in the Import tab, or download a PGN from either site and paste or drop it. Clock times are read when the game has them.</p>
+            <h3>Do I have to sign up?</h3>
+            <p>No. A lichess login is optional and only needed for extras such as the opening explorer and live lichess games.</p>
+            <h3>Does my game leave my computer?</h3>
+            <p>Not with the browser engine. If you let a server or a community node analyse, the positions are sent to it; on a community node the operator can see the positions but not who you are. See the <a href="/privacy/">privacy policy</a>.</p>
+            <h3>Why does my review differ from another site&rsquo;s?</h3>
+            <p>Engines, search budgets and the way moves are graded all differ, so numbers rarely match exactly. The better move and the line behind it are what to look at.</p>
+
+            <h2>Related</h2>
+            <p>Turn the mistakes you find into practice with <a href="/chess-puzzles-from-your-games/">puzzles from your own games</a>, learn what a typical player at your level would have played with the <a href="/play-against-maia/">human-like Maia bots</a>, or run the review on <a href="/self-hosted-chess-analysis/">your own server</a>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section cta-final" aria-labelledby="cta-title">
+        <div class="container">
+          <!--#daisy-->
+          <h2 id="cta-title">Review your last game.</h2>
+          <p class="lead">Free, no ads, no account. Runs in any modern browser.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="{{APP_URL}}/#/tab/import">Open the Import tab <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!--#footer-->
+  </body>
+</html>
